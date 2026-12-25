@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panshul Rastogi | Electronics & Communication Engineering</title>
+  <meta name="description" content="Designing the Core of Next-Generation Technology. Electronics & Communication Engineering portfolio of Panshul Rastogi featuring VLSI/RTL design, Adaptive Noise Cancellation (LMS vs. NLMS), FMCW Radar DSP, and hardware prototyping." />
+
+  <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            wafer: '#060A12',
+            copper: '#E5A952',
+            osc: '#38BDF8',
+            locked: '#10B981',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       THEME TOKENS: Deep Obsidian Wafer (Dark) / Drafting Blueprint (Light)
+       ===================================================================== */
+    :root {
+      --bg: #F3F6FB;
+      --surface: rgba(255, 255, 255, 0.90);
+      --surface-elevated: #FFFFFF;
+      --border: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-muted: #475569;
+      --copper: #B45309;
+      --copper-soft: rgba(180, 83, 9, 0.10);
+      --cyan: #0284C7;
+      --cyan-soft: rgba(2, 132, 199, 0.10);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.10);
+      --grid-dot: rgba(15, 23, 42, 0.08);
+      --grid-line: rgba(15, 23, 42, 0.035);
+      --nav-bg: rgba(243, 246, 251, 0.88);
+    }
+
+    html.dark {
+      --bg: #060A12;
+      --surface: rgba(12, 18, 30, 0.78);
+      --surface-elevated: #0E1525;
+      --border: #1B2538;
+      --text-primary: #F1F5F9;
+      --text-muted: #94A3B8;
+      --copper: #E5A952;
+      --copper-soft: rgba(229, 169, 82, 0.12);
+      --cyan: #38BDF8;
+      --cyan-soft: rgba(56, 189, 248, 0.12);
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
+      --grid-dot: rgba(148, 163, 184, 0.10);
+      --grid-line: rgba(56, 189, 248, 0.03);
+      --nav-bg: rgba(6, 10, 18, 0.84);
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text-primary);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      background-image:
+        radial-gradient(var(--grid-dot) 1px, transparent 1px),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 26px 26px, 104px 104px, 104px 104px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    /* Illuminated copper scroll-progress bus */
+    #scroll-bus {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2.5px;
+      width: 0%;
+      z-index: 60;
+      background: linear-gradient(90deg, #E5A952 0%, #38BDF8 65%, #10B981 100%);
+      box-shadow: 0 0 10px rgba(229, 169, 82, 0.55);
+      transition: width 0.06s linear;
+    }
+
+    .eda-panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .eda-card:hover {
+      border-color: var(--copper);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.45);
+    }
+
+    .eda-nav {
+      background-color: var(--nav-bg);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .text-primary-var { color: var(--text-primary); }
+    .text-muted-var { color: var(--text-muted); }
+    .text-copper { color: var(--copper); }
+    .text-osc { color: var(--cyan); }
+    .text-locked { color: var(--emerald); }
+    .border-var { border-color: var(--border); }
+    .bg-copper-soft { background-color: var(--copper-soft); }
+    .bg-osc-soft { background-color: var(--cyan-soft); }
+    .bg-locked-soft { background-color: var(--emerald-soft); }
+
+    /* Reticle corner ticks */
+    .reticle {
+      position: relative;
+    }
+    .reticle::before, .reticle::after {
+      content: '';
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      pointer-events: none;
+      opacity: 0.65;
+    }
+    .reticle::before {
+      top: -1px; left: -1px;
+      border-top: 2px solid var(--copper);
+      border-left: 2px solid var(--copper);
+      border-top-left-radius: 10px;
+    }
+    .reticle::after {
+      bottom: -1px; right: -1px;
+      border-bottom: 2px solid var(--cyan);
+      border-right: 2px solid var(--cyan);
+      border-bottom-right-radius: 10px;
+    }
+
+    /* Die pad hover interactions */
+    .die-pad {
+      cursor: pointer;
+      transition: transform 0.18s ease, filter 0.18s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .die-pad:hover {
+      transform: scale(1.06);
+      filter: drop-shadow(0 0 8px rgba(229, 169, 82, 0.5));
+    }
+
+    /* Custom range sliders */
+    input[type="range"].eda-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 9999px;
+      background: #1E293B;
+      outline: none;
+    }
+    input[type="range"].eda-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #E5A952;
+      border: 2px solid #060A12;
+      cursor: pointer;
+      box-shadow: 0 0 0 2px rgba(229, 169, 82, 0.25);
+    }
+    input[type="range"].eda-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #E5A952;
+      border: 2px solid #060A12;
+      cursor: pointer;
+    }
+
+    .nav-link.active { color: var(--cyan); }
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: -6px;
+      height: 2px;
+      background-color: var(--cyan);
+      border-radius: 9999px;
+    }
+
+    #toast { transition: opacity 0.2s ease, transform 0.2s ease; }
+
+    @media print {
+      #scroll-bus, header, .no-print, #project-modal, #toast, #corner-traces {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        background-image: none !important;
+      }
+      .eda-panel {
+        background: #FFFFFF !important;
+        border: 1px solid #CBD5E1 !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        break-inside: avoid;
+      }
+      .text-primary-var { color: #0F172A !important; }
+      .text-muted-var { color: #334155 !important; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Illuminated Copper Scroll-Progress Signal Bus -->
+  <div id="scroll-bus" aria-hidden="true"></div>
+
+  <!-- Subtle Background PCB Routing Traces -->
+  <svg id="corner-traces" class="fixed inset-0 w-full h-full pointer-events-none opacity-[0.14] -z-10" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <path d="M0 110 H95 L135 150 H240" fill="none" stroke="#E5A952" stroke-width="1"/>
+    <circle cx="240" cy="150" r="3" fill="#E5A952"/>
+    <path d="M0 128 H78 L112 162 H190" fill="none" stroke="#38BDF8" stroke-width="0.9"/>
+    <circle cx="190" cy="162" r="2.5" fill="#38BDF8"/>
+    <path d="M100% 72% H88% L84% 68% H76%" fill="none" stroke="#10B981" stroke-width="1"/>
+  </svg>
+
+  <!-- =====================================================================
+       1. STICKY NAVIGATION ("IC Pinout Rail")
+       ===================================================================== -->
+  <header class="eda-nav sticky top-0 z-40 w-full">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#profile" class="flex items-center gap-2.5 group shrink-0" aria-label="Panshul Rastogi Home">
+        <svg class="w-8 h-8 text-copper transition-transform group-hover:scale-105" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="9" y="9" width="22" height="22" rx="4" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="13" y="13" width="14" height="14" rx="2" stroke="var(--cyan)" stroke-width="1.2" stroke-opacity="0.85"/>
+          <line x1="14" y1="3" x2="14" y2="9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="20" y1="3" x2="20" y2="9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="26" y1="3" x2="26" y2="9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="14" y1="31" x2="14" y2="37" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="20" y1="31" x2="20" y2="37" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="26" y1="31" x2="26" y2="37" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="3" y1="14" x2="9" y2="14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="3" y1="20" x2="9" y2="20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="3" y1="26" x2="9" y2="26" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="31" y1="14" x2="37" y2="14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="31" y1="20" x2="37" y2="20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="31" y1="26" x2="37" y2="26" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <text x="20" y="23.5" text-anchor="middle" fill="var(--text-primary)" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">PR</text>
+        </svg>
+        <div class="leading-tight">
+          <span class="font-mono font-bold text-sm tracking-wider text-primary-var block">PANSHUL RASTOGI</span>
+          <span class="font-mono text-[10px] text-muted-var tracking-widest uppercase block">SILICON STUDIO</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7" aria-label="Primary Navigation">
+        <a href="#profile" class="nav-link relative font-mono text-xs uppercase tracking-wider text-muted-var hover:text-primary-var transition-colors active">Profile</a>
+        <a href="#signal-lab" class="nav-link relative font-mono text-xs uppercase tracking-wider text-muted-var hover:text-primary-var transition-colors">Signal Lab</a>
+        <a href="#projects" class="nav-link relative font-mono text-xs uppercase tracking-wider text-muted-var hover:text-primary-var transition-colors">Projects</a>
+        <a href="#experience" class="nav-link relative font-mono text-xs uppercase tracking-wider text-muted-var hover:text-primary-var transition-colors">Experience</a>
+        <a href="#specs" class="nav-link relative font-mono text-xs uppercase tracking-wider text-muted-var hover:text-primary-var transition-colors">Specs</a>
+        <a href="#contact" class="nav-link relative font-mono text-xs uppercase tracking-wider text-muted-var hover:text-primary-var transition-colors">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="theme-toggle" type="button" class="eda-panel rounded-lg px-2.5 py-2 text-xs font-mono text-primary-var flex items-center gap-1.5 hover:border-amber-400/60 transition-colors" aria-label="Toggle Theme">
+          <svg id="icon-sun" class="w-4 h-4 text-copper hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m8.66-13.66l-.71.71M4.05 19.95l-.71.71M21 12h-1M4 12H3m16.95 7.95l-.71-.71M4.05 4.05l-.71-.71M12 7a5 5 0 100 10 5 5 0 000-10z"/>
+          </svg>
+          <svg id="icon-moon" class="w-4 h-4 text-osc" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+          <span class="hidden sm:inline" id="theme-label">Dark</span>
+        </button>
+
+        <button type="button" onclick="window.print()" class="eda-panel rounded-lg px-3 py-2 text-xs font-mono font-medium text-primary-var flex items-center gap-1.5 hover:border-sky-400/60 transition-colors">
+          <svg class="w-3.5 h-3.5 text-osc" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/>
+          </svg>
+          <span class="hidden sm:inline">Print</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <!-- =====================================================================
+         2. ASYMMETRIC PCB DIE-PACKAGE HERO (NO ADDRESS, NO PUBLICATIONS)
+         ===================================================================== -->
+    <section id="profile" class="pt-10 pb-14 lg:pt-16 lg:pb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <!-- Left column: Identity & Slogan -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full eda-panel">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="font-mono text-[11px] sm:text-xs text-primary-var tracking-wide">
+              B.Tech ECE &bull; Class of 2027 &bull; Open to Entry-Level Core Engineering Roles
+            </span>
+          </div>
+
+          <div class="space-y-3">
+            <p class="font-mono text-xs uppercase tracking-[0.22em] text-copper">
+              Electronics &amp; Communication Engineering
+            </p>
+            <h1 class="font-display text-4xl sm:text-6xl xl:text-7xl font-bold tracking-tight text-primary-var leading-[1.02]">
+              <a href="https://www.linkedin.com/in/panshul-n-rastogi-9b991a31a" target="_blank" rel="noopener noreferrer" class="hover:text-osc transition-colors">
+                PANSHUL<br/>RASTOGI
+              </a>
+            </h1>
+            <p class="font-display text-lg sm:text-2xl font-medium text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-sky-300 to-emerald-300 pt-1">
+              Designing the Core of Next-Generation Technology
+            </p>
+          </div>
+
+          <p class="text-sm sm:text-base text-muted-var leading-relaxed max-w-2xl border-l-2 border-amber-500/60 pl-4">
+            Final-year Electronics &amp; Communication Engineering undergraduate focused on <span class="text-primary-var font-medium">VLSI &amp; RTL Design</span>, <span class="text-primary-var font-medium">Adaptive Digital Signal Processing</span>, <span class="text-primary-var font-medium">FMCW Radar Systems</span>, and <span class="text-primary-var font-medium">Hardware Prototyping</span> using Verilog HDL, Xilinx Vivado, MATLAB, Simulink, C, and Python.
+          </p>
+
+          <!-- Clean Stats Strip -->
+          <div class="grid grid-cols-3 gap-3 max-w-lg">
+            <div class="eda-panel rounded-xl p-3.5">
+              <div class="font-mono text-[10px] uppercase tracking-wider text-muted-var">CGPA (Sem 6)</div>
+              <div class="font-display text-xl sm:text-2xl font-bold text-copper mt-0.5">7.71<span class="text-xs font-mono text-muted-var font-normal">/10</span></div>
+            </div>
+            <div class="eda-panel rounded-xl p-3.5">
+              <div class="font-mono text-[10px] uppercase tracking-wider text-muted-var">Core Modules</div>
+              <div class="font-display text-xl sm:text-2xl font-bold text-osc mt-0.5">6 <span class="text-xs font-mono text-muted-var font-normal">Projects</span></div>
+            </div>
+          </div>
+
+          <!-- CTA Pills (NO GitHub) -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="https://www.linkedin.com/in/panshul-n-rastogi-9b991a31a" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition-colors shadow-lg shadow-amber-500/20">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+              </svg>
+              <span>LinkedIn Profile</span>
+            </a>
+            <a href="#signal-lab" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl eda-panel text-primary-var hover:border-sky-400/70 font-medium text-sm transition-colors">
+              <span>Explore Signal Lab</span>
+              <svg class="w-4 h-4 text-osc" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+              </svg>
+            </a>
+            <button type="button" onclick="copyText('panshulnrastogi2005@gmail.com', 'Email copied to clipboard')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl eda-panel text-primary-var hover:border-amber-400/70 font-mono text-xs transition-colors">
+              <svg class="w-3.5 h-3.5 text-copper" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+              </svg>
+              <span>Copy Email</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right column: Interactive SVG Silicon Die / Die-Pad Navigation Map -->
+        <div class="lg:col-span-5">
+          <div class="eda-panel reticle rounded-2xl p-5 shadow-2xl shadow-black/40">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] uppercase tracking-wider text-copper">Interactive Die Map</span>
+              <span class="font-mono text-[10px] text-osc" id="die-readout">Click a pad to jump</span>
+            </div>
+
+            <svg viewBox="0 0 360 320" class="w-full h-auto block" role="img" aria-label="Interactive silicon die navigation map">
+              <!-- Outer package frame -->
+              <rect x="18" y="18" width="324" height="284" rx="18" fill="#070C16" stroke="#1E293B" stroke-width="2"/>
+              <rect x="34" y="34" width="292" height="252" rx="12" fill="none" stroke="#E5A952" stroke-opacity="0.25" stroke-dasharray="4 4"/>
+
+              <!-- Copper bonding traces -->
+              <g stroke="#E5A952" stroke-opacity="0.32" stroke-width="1.4" fill="none">
+                <path d="M180 120 V90 H102 V76"/>
+                <path d="M180 120 V90 H258 V76"/>
+                <path d="M180 200 V230 H102 V244"/>
+                <path d="M180 200 V230 H258 V244"/>
+                <path d="M120 160 H74"/>
+                <path d="M240 160 H286"/>
+              </g>
+
+              <!-- Center Silicon Core -->
+              <rect x="122" y="120" width="116" height="80" rx="10" fill="#0B1324" stroke="#38BDF8" stroke-width="1.8"/>
+              <text x="180" y="155" text-anchor="middle" fill="#F1F5F9" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700">PROJECTS</text>
+              <text x="180" y="172" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing="1.2">ECE CORE DIE</text>
+
+              <!-- 6 Interactive Gold Die Pads -->
+              <g class="die-pad" onclick="jumpToDomain('VLSI / RTL', 'RTL: Sobel Edge Detector (Verilog HDL)')" onmouseenter="setDieReadout('RTL → Filter VLSI / RTL')">
+                <rect x="52" y="42" width="100" height="36" rx="7" fill="#111A2E" stroke="#E5A952" stroke-width="1.5"/>
+                <text x="102" y="64" text-anchor="middle" fill="#E5A952" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">RTL</text>
+              </g>
+              <g class="die-pad" onclick="jumpToDomain('DSP & Radar', 'DSP: Adaptive Noise Cancellation (LMS/NLMS)')" onmouseenter="setDieReadout('DSP → Adaptive Noise Cancellation')">
+                <rect x="208" y="42" width="100" height="36" rx="7" fill="#111A2E" stroke="#10B981" stroke-width="1.5"/>
+                <text x="258" y="64" text-anchor="middle" fill="#10B981" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">DSP</text>
+              </g>
+              <g class="die-pad" onclick="jumpToDomain('DSP & Radar', 'RADAR: FMCW Range & Velocity')" onmouseenter="setDieReadout('RADAR → FMCW Range-Doppler FFT')">
+                <rect x="24" y="142" width="54" height="36" rx="7" fill="#111A2E" stroke="#38BDF8" stroke-width="1.5"/>
+                <text x="51" y="164" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">RADAR</text>
+              </g>
+              <g class="die-pad" onclick="jumpToDomain('Image Processing', 'VISION: Number Plate Detection')" onmouseenter="setDieReadout('VISION → Image Processing')">
+                <rect x="282" y="142" width="54" height="36" rx="7" fill="#111A2E" stroke="#38BDF8" stroke-width="1.5"/>
+                <text x="309" y="164" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">VISION</text>
+              </g>
+              <g class="die-pad" onclick="jumpToDomain('Systems & Hardware', 'PCB: Arduino & Security Prototype')" onmouseenter="setDieReadout('PCB → Systems & Hardware')">
+                <rect x="52" y="242" width="100" height="36" rx="7" fill="#111A2E" stroke="#E5A952" stroke-width="1.5"/>
+                <text x="102" y="264" text-anchor="middle" fill="#E5A952" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">PCB</text>
+              </g>
+              <g class="die-pad" onclick="jumpToDomain('Systems & Hardware', 'SIM: Spring Mass Damper Modeling')" onmouseenter="setDieReadout('SIM → Dynamic System Modeling')">
+                <rect x="208" y="242" width="100" height="36" rx="7" fill="#111A2E" stroke="#E5A952" stroke-width="1.5"/>
+                <text x="258" y="264" text-anchor="middle" fill="#E5A952" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">SIM</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. INTERACTIVE LIVE SIGNAL & RTL LAB (NO PID / NO CRUISE CONTROL)
+         ===================================================================== -->
+    <section id="signal-lab" class="py-12 border-t border-var">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.2em] text-copper mb-1.5">Precision Signal Studio</p>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-primary-var">Interactive Live Signal &amp; RTL Lab</h2>
+        </div>
+      </div>
+
+      <div class="eda-panel reticle rounded-2xl overflow-hidden shadow-2xl shadow-black/30">
+        <!-- Lab Header & 3 Tabs -->
+        <div class="px-4 py-3 border-b border-var flex flex-wrap items-center justify-between gap-3 bg-slate-950/70">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+            <span class="font-mono text-[11px] text-slate-400 ml-1.5 uppercase tracking-wider" id="lab-status-badge">ANC &bull; LMS vs. NLMS CONVERGENCE</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1 bg-slate-900/90 p-1 rounded-lg border border-slate-800" role="tablist">
+            <button type="button" class="lab-tab px-3 py-1 rounded-md font-mono text-[10.5px] sm:text-[11px] font-medium transition-colors bg-emerald-500/20 text-emerald-300 border border-emerald-500/40" data-tab="anc" role="tab" aria-selected="true">LMS vs. NLMS ANC</button>
+            <button type="button" class="lab-tab px-3 py-1 rounded-md font-mono text-[10.5px] sm:text-[11px] font-medium transition-colors text-slate-400 hover:text-slate-200 border border-transparent" data-tab="rtl" role="tab" aria-selected="false">RTL Sobel Waveforms</button>
+            <button type="button" class="lab-tab px-3 py-1 rounded-md font-mono text-[10.5px] sm:text-[11px] font-medium transition-colors text-slate-400 hover:text-slate-200 border border-transparent" data-tab="fmcw" role="tab" aria-selected="false">FMCW Radar Range-Doppler</button>
+          </div>
+        </div>
+
+        <!-- HiDPI Canvas Viewport -->
+        <div class="relative w-full h-[300px] sm:h-[340px] bg-[#05080F]">
+          <canvas id="signal-lab-canvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- Controls Bar -->
+        <div class="px-4 py-3.5 border-t border-var bg-slate-950/70 min-h-[60px] flex items-center">
+          <!-- Tab 1: ANC Controls -->
+          <div id="ctrl-anc" class="lab-ctrl w-full flex flex-wrap items-center justify-between gap-4">
+            <label class="flex items-center gap-2.5 font-mono text-[11px] text-slate-300">
+              <span>Noise Level</span>
+              <input id="anc-noise" type="range" min="0.2" max="1.2" step="0.05" value="0.75" class="eda-slider w-28" />
+              <span id="anc-noise-val" class="text-copper w-9 text-right">0.75</span>
+            </label>
+            <label class="flex items-center gap-2.5 font-mono text-[11px] text-slate-300">
+              <span>Step Size (&mu;)</span>
+              <input id="anc-mu" type="range" min="0.02" max="0.25" step="0.01" value="0.09" class="eda-slider w-28" />
+              <span id="anc-mu-val" class="text-osc w-9 text-right">0.09</span>
+            </label>
+            <div class="flex items-center gap-3 font-mono text-[10.5px]">
+              <span class="flex items-center gap-1.5 text-slate-400"><i class="w-2.5 h-0.5 bg-rose-400/70 inline-block"></i>Noisy</span>
+              <span class="flex items-center gap-1.5 text-slate-300"><i class="w-2.5 h-0.5 bg-sky-400 inline-block"></i>LMS</span>
+              <span class="flex items-center gap-1.5 text-emerald-300"><i class="w-2.5 h-0.5 bg-emerald-400 inline-block"></i>NLMS (Faster)</span>
+            </div>
+          </div>
+
+          <!-- Tab 2: RTL Controls -->
+          <div id="ctrl-rtl" class="lab-ctrl w-full hidden flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button id="rtl-toggle-btn" type="button" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-mono text-[11px] text-slate-200 transition-colors">Pause</button>
+              <button id="rtl-step-btn" type="button" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-mono text-[11px] text-osc transition-colors">Step +1 CLK</button>
+            </div>
+            <label class="flex items-center gap-2.5 font-mono text-[11px] text-slate-300">
+              <span>Speed</span>
+              <input id="rtl-speed" type="range" min="0.4" max="2.5" step="0.1" value="1.0" class="eda-slider w-24" />
+              <span id="rtl-speed-val" class="text-osc w-8 text-right">1.0x</span>
+            </label>
+          </div>
+
+          <!-- Tab 3: FMCW Controls -->
+          <div id="ctrl-fmcw" class="lab-ctrl w-full hidden flex-wrap items-center justify-between gap-3">
+            <label class="flex items-center gap-2 font-mono text-[11px] text-slate-300">
+              <span>Range (m)</span>
+              <input id="fmcw-range" type="range" min="15" max="140" step="1" value="68" class="eda-slider w-28" />
+              <span id="fmcw-range-val" class="text-osc w-10 text-right">68m</span>
+            </label>
+            <label class="flex items-center gap-2 font-mono text-[11px] text-slate-300">
+              <span>Velocity (m/s)</span>
+              <input id="fmcw-vel" type="range" min="-30" max="30" step="1" value="14" class="eda-slider w-28" />
+              <span id="fmcw-vel-val" class="text-copper w-12 text-right">+14 m/s</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. 6 ENGINEERING PROJECTS (Blueprint Die Grid vs. Timeline)
+         ===================================================================== -->
+    <section id="projects" class="py-16 border-t border-var">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.2em] text-copper mb-1.5">Block Diagram Modules</p>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-primary-var">Engineering Projects</h2>
+          <p class="text-sm text-muted-var mt-2 max-w-2xl">
+            Click any module to open its editorial datasheet modal with SVG block diagrams, verified artifact listings, and interactive micro-sandboxes.
+          </p>
+        </div>
+
+        <div class="inline-flex p-1 rounded-xl eda-panel self-start md:self-auto" role="group" aria-label="Project View Mode">
+          <button id="view-grid-btn" type="button" class="px-3.5 py-1.5 rounded-lg font-mono text-xs font-medium bg-amber-500/20 text-copper border border-amber-500/30 transition-colors">Blueprint Die Grid</button>
+          <button id="view-timeline-btn" type="button" class="px-3.5 py-1.5 rounded-lg font-mono text-xs font-medium text-muted-var hover:text-primary-var border border-transparent transition-colors">Timeline (2024 &rarr; 2026)</button>
+        </div>
+      </div>
+
+      <!-- Domain Filter Chips -->
+      <div class="flex flex-wrap items-center gap-2 mb-8" id="project-filters">
+        <button type="button" data-filter="All" class="filter-pill px-3.5 py-1.5 rounded-full font-mono text-xs font-medium bg-sky-500/20 text-osc border border-sky-500/40 transition-colors">All (6)</button>
+        <button type="button" data-filter="VLSI / RTL" class="filter-pill px-3.5 py-1.5 rounded-full font-mono text-xs font-medium eda-panel text-muted-var hover:text-primary-var transition-colors">VLSI / RTL</button>
+        <button type="button" data-filter="DSP & Radar" class="filter-pill px-3.5 py-1.5 rounded-full font-mono text-xs font-medium eda-panel text-muted-var hover:text-primary-var transition-colors">DSP &amp; Radar</button>
+        <button type="button" data-filter="Image Processing" class="filter-pill px-3.5 py-1.5 rounded-full font-mono text-xs font-medium eda-panel text-muted-var hover:text-primary-var transition-colors">Image Processing</button>
+        <button type="button" data-filter="Systems & Hardware" class="filter-pill px-3.5 py-1.5 rounded-full font-mono text-xs font-medium eda-panel text-muted-var hover:text-primary-var transition-colors">Systems &amp; Hardware</button>
+      </div>
+
+      <div id="projects-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- =====================================================================
+         5. EXPERIENCE & SKILLS DATASHEET (NO PUBLICATIONS SECTION)
+         ===================================================================== -->
+    <section id="experience" class="py-16 border-t border-var">
+      <div class="mb-8">
+        <p class="font-mono text-xs uppercase tracking-[0.2em] text-copper mb-1.5">Industrial Training</p>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-primary-var">Experience</h2>
+      </div>
+
+      <article class="eda-panel reticle rounded-2xl p-6 sm:p-8 max-w-4xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-md bg-copper-soft text-copper border border-amber-500/30">Summer Trainee</span>
+          <span class="font-mono text-xs text-muted-var">15 Jun &ndash; 30 Jul 2026</span>
+        </div>
+        <h3 class="font-display text-2xl sm:text-3xl font-bold text-primary-var">Aryatech Automations Pvt. Ltd.</h3>
+        <p class="font-mono text-xs text-osc mt-1">Embedded Systems &bull; Meerut, UP</p>
+
+        <ul class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-muted-var leading-relaxed">
+          <li class="flex items-start gap-2.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 mt-2 shrink-0"></span>
+            <span>Programmed Arduino boards and interfaced sensors, LCD displays, and motor drivers for automation prototypes.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 mt-2 shrink-0"></span>
+            <span>Built and tested sensor-based alarm and control circuits on breadboards with systematic circuit debugging.</span>
+          </li>
+        </ul>
+      </article>
+    </section>
+
+    <section id="specs" class="py-16 border-t border-var">
+      <div class="mb-8">
+        <p class="font-mono text-xs uppercase tracking-[0.2em] text-copper mb-1.5">Technical Datasheet</p>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-primary-var">Skills, Coursework &amp; Academic Telemetry</h2>
+      </div>
+
+      <!-- Technical Skills Matrix -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+        <div class="eda-panel rounded-xl p-5">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-copper mb-3">01 // VLSI &amp; RTL Design</div>
+          <ul class="space-y-1.5 text-sm text-primary-var">
+            <li>Verilog HDL</li>
+            <li>Xilinx Vivado</li>
+            <li>RTL Simulation &amp; Testbenches</li>
+            <li>Digital System Design</li>
+          </ul>
+        </div>
+        <div class="eda-panel rounded-xl p-5">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-osc mb-3">02 // Signal, Image &amp; Modeling</div>
+          <ul class="space-y-1.5 text-sm text-primary-var">
+            <li>MATLAB &amp; Simulink</li>
+            <li>LMS / NLMS Adaptive Filtering</li>
+            <li>FMCW Radar FFT &amp; Sobel</li>
+            <li>State-Space &amp; Transfer Functions</li>
+          </ul>
+        </div>
+        <div class="eda-panel rounded-xl p-5">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-locked mb-3">03 // Programming &amp; Tools</div>
+          <ul class="space-y-1.5 text-sm text-primary-var">
+            <li>C Language</li>
+            <li>Python</li>
+            <li>Visual Studio Code</li>
+          </ul>
+        </div>
+        <div class="eda-panel rounded-xl p-5">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-copper mb-3">04 // Hardware &amp; Prototyping</div>
+          <ul class="space-y-1.5 text-sm text-primary-var">
+            <li>Arduino &amp; Sensor Interfacing</li>
+            <li>PCB Etching &amp; Soldering</li>
+            <li>Breadboard Circuit Debugging</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Education + SGPA Chart & Coursework -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 eda-panel reticle rounded-2xl p-6">
+          <div class="flex flex-wrap items-start justify-between gap-4 mb-5">
+            <div>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-muted-var">Education (2023&ndash;2027)</span>
+              <h3 class="font-display text-xl font-bold text-primary-var mt-1">B.Tech in Electronics &amp; Communication Engineering</h3>
+              <p class="text-sm text-muted-var">Hindustan College of Science &amp; Technology, Mathura</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-mono text-[10px] uppercase text-muted-var">Overall CGPA</div>
+              <div class="font-display text-2xl font-bold text-copper">7.71 <span class="text-xs font-mono text-muted-var font-normal">/ 10</span></div>
+              <div class="font-mono text-[10px] text-muted-var">up to Sem 6</div>
+            </div>
+          </div>
+
+          <div class="relative bg-slate-950/70 border border-var rounded-xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-[11px] text-slate-400 uppercase tracking-wider">Semester-wise SGPA Telemetry</span>
+              <span id="sgpa-tooltip" class="font-mono text-[11px] text-osc">Hover or tap a node</span>
+            </div>
+            <svg id="sgpa-chart" viewBox="0 0 560 175" class="w-full h-auto overflow-visible" role="img" aria-label="Semester-wise SGPA chart from Semester 1 to Semester 6"></svg>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-var space-y-2 text-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div><span class="text-primary-var font-medium">Class XII (2023)</span> <span class="text-muted-var">&mdash; SG Sr Sec School, Agra, UP</span></div>
+              <span class="font-mono text-xs text-copper font-semibold">70.2%</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div><span class="text-primary-var font-medium">Class X (2021)</span> <span class="text-muted-var">&mdash; AM World School, Sambhal, UP</span></div>
+              <span class="font-mono text-xs text-copper font-semibold">70.0%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-6">
+          <div class="eda-panel rounded-2xl p-6">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-copper mb-3">Coursework (11 Subjects)</div>
+            <div class="flex flex-wrap gap-2">
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg border border-var text-primary-var bg-slate-900/30">Digital System Design</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg border border-var text-primary-var bg-slate-900/30">VLSI Technology</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg border border-var text-primary-var bg-slate-900/30">Integrated Circuits</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg border border-var text-primary-var bg-slate-900/30">Analog Circuits</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg border border-var text-primary-var bg-slate-900/30">Electronic Devices</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg border border-var text-primary-var bg-slate-900/30">Microprocessor &amp; Microcontroller</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg border border-var text-primary-var bg-slate-900/30">Digital Signal Processing</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg border border-var text-primary-var bg-slate-900/30">Signal System</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg border border-var text-primary-var bg-slate-900/30">Control System</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg border border-var text-primary-var bg-slate-900/30">Digital Communication</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg border border-var text-primary-var bg-slate-900/30">Microwave Engineering</span>
+            </div>
+          </div>
+
+          <div class="eda-panel rounded-2xl p-6">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-osc mb-3">Certifications, Achievement &amp; Soft Skills</div>
+            <ul class="space-y-2.5 text-sm">
+              <li class="flex justify-between pb-2 border-b border-var"><span class="text-primary-var font-medium">MATLAB Onramp</span><span class="font-mono text-xs text-muted-var">MathWorks</span></li>
+              <li class="flex justify-between pb-2 border-b border-var"><span class="text-primary-var font-medium">Simulink Onramp</span><span class="font-mono text-xs text-muted-var">MathWorks</span></li>
+              <li class="flex justify-between pb-2 border-b border-var"><span class="text-primary-var font-medium">Python Programming</span><span class="font-mono text-xs text-muted-var">Udemy</span></li>
+              <li class="flex justify-between pb-2 border-b border-var"><span class="text-copper font-medium">HackerRank</span><span class="font-mono text-xs text-primary-var">3-Star Rating in C Language</span></li>
+              <li class="pt-1 text-xs font-mono text-muted-var">Soft Skills: Effective Communication &bull; Time Management &bull; Leadership</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         6. DUAL-IN-LINE IC PINOUT CONTACT FOOTER (NO ADDRESS, NO GITHUB)
+         ===================================================================== -->
+    <section id="contact" class="py-16 border-t border-var">
+      <div class="eda-panel reticle rounded-2xl p-6 sm:p-10 max-w-5xl mx-auto">
+        <div class="text-center mb-8">
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-primary-var">Connect with Panshul Rastogi</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <a href="https://www.linkedin.com/in/panshul-n-rastogi-9b991a31a" target="_blank" rel="noopener noreferrer" class="p-4 rounded-xl border border-var hover:border-amber-400/70 bg-slate-950/50 transition-colors block">
+            <div class="font-mono text-[10px] text-copper uppercase tracking-widest mb-1">PIN 01 // LINKEDIN</div>
+            <div class="font-display font-semibold text-primary-var text-sm truncate">panshul-n-rastogi-9b991a31a</div>
+            <div class="font-mono text-[10px] text-osc mt-1.5">Open Profile &rarr;</div>
+          </a>
+
+          <button type="button" onclick="copyText('panshulnrastogi2005@gmail.com', 'Email copied: panshulnrastogi2005@gmail.com')" class="text-left p-4 rounded-xl border border-var hover:border-sky-400/70 bg-slate-950/50 transition-colors">
+            <div class="font-mono text-[10px] text-osc uppercase tracking-widest mb-1">PIN 02 // EMAIL</div>
+            <div class="font-mono font-medium text-primary-var text-xs truncate">panshulnrastogi2005@gmail.com</div>
+            <div class="font-mono text-[10px] text-copper mt-1.5">Click to Copy</div>
+          </button>
+
+          <div class="p-4 rounded-xl border border-var bg-slate-950/50 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[10px] text-locked uppercase tracking-widest mb-1">PIN 03 // PHONE</div>
+              <a href="tel:+918979612311" class="font-mono font-medium text-primary-var text-xs hover:text-osc transition-colors">+91 8979612311</a>
+            </div>
+            <button type="button" onclick="copyText('+91 8979612311', 'Phone number copied')" class="text-left font-mono text-[10px] text-copper mt-1.5 hover:underline">Copy Number</button>
+          </div>
+
+          <div class="p-4 rounded-xl border border-var bg-slate-950/50">
+            <div class="font-mono text-[10px] text-locked uppercase tracking-widest mb-1">PIN 04 // STATUS</div>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="font-display font-semibold text-primary-var text-sm">Open to 2027 Entry-Level Roles</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="mt-12 text-center font-mono text-xs text-muted-var">
+        &copy; 2026 Panshul Rastogi &bull; Designing the Core of Next-Generation Technology
+      </footer>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       EDITORIAL DATASHEET MODAL
+       ===================================================================== -->
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-slate-950/85 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="eda-panel reticle w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl p-6 sm:p-8 shadow-2xl border-slate-700">
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-var">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span id="modal-id" class="font-mono text-xs font-bold text-copper"></span>
+            <span class="text-slate-600">&bull;</span>
+            <span id="modal-date" class="font-mono text-xs text-muted-var"></span>
+            <span class="text-slate-600">&bull;</span>
+            <span id="modal-cat" class="font-mono text-xs text-osc"></span>
+          </div>
+          <h3 id="modal-title" class="font-display text-2xl font-bold text-primary-var"></h3>
+        </div>
+        <button id="modal-close" type="button" class="p-2 rounded-lg eda-panel text-muted-var hover:text-primary-var" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <p id="modal-desc" class="mt-4 text-sm sm:text-base text-muted-var leading-relaxed"></p>
+      <div id="modal-tags" class="flex flex-wrap gap-2 mt-4"></div>
+
+      <div class="mt-6">
+        <div class="font-mono text-[11px] uppercase tracking-wider text-copper mb-2.5">System Architecture Block Diagram</div>
+        <div id="modal-diagram" class="bg-slate-950/75 border border-var rounded-xl p-4 overflow-x-auto"></div>
+      </div>
+
+      <div id="modal-extra-wrap" class="mt-6 hidden"></div>
+
+      <div id="modal-sim-wrap" class="mt-6 hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-osc" id="modal-sim-title">Interactive Sandbox</span>
+          <div id="modal-sim-controls" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+        <div class="bg-slate-950/75 border border-var rounded-xl p-3">
+          <canvas id="modal-sim-canvas" class="w-full h-[200px] block rounded-lg"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] pointer-events-none opacity-0 translate-y-2">
+    <div class="eda-panel rounded-xl px-4 py-2.5 shadow-xl border-amber-500/40 flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-msg" class="font-mono text-xs text-primary-var"></span>
+    </div>
+  </div>
+
+  <script>
+    // ---------------------------------------------------------------------
+    // Scroll Progress Bus
+    // ---------------------------------------------------------------------
+    const scrollBus = document.getElementById('scroll-bus');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      scrollBus.style.width = Math.min(100, Math.max(0, pct)) + '%';
+    }, { passive: true });
+
+    // ---------------------------------------------------------------------
+    // Copy to Clipboard + Toast
+    // ---------------------------------------------------------------------
+    let toastTimer = null;
+    function copyText(text, message) {
+      const show = (msg) => {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-2'), 2200);
+      };
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        show(message || 'Copied!');
+      } catch (e) {
+        show(text);
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // Theme Toggle
+    // ---------------------------------------------------------------------
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    function syncThemeUI() {
+      const isDark = document.documentElement.classList.contains('dark');
+      document.getElementById('icon-sun').classList.toggle('hidden', isDark);
+      document.getElementById('icon-moon').classList.toggle('hidden', !isDark);
+      document.getElementById('theme-label').textContent = isDark ? 'Dark' : 'Light';
+    }
+    themeToggleBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      syncThemeUI();
+    });
+    syncThemeUI();
+
+    // ---------------------------------------------------------------------
+    // Active Nav Spy
+    // ---------------------------------------------------------------------
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = ['profile', 'signal-lab', 'projects', 'experience', 'specs', 'contact'].map(id => document.getElementById(id));
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY + 130;
+      let cur = 'profile';
+      sections.forEach(s => { if (s && s.offsetTop <= y) cur = s.id; });
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+    }, { passive: true });
+
+    // ---------------------------------------------------------------------
+    // Interactive Silicon Die Map Helpers
+    // ---------------------------------------------------------------------
+    function setDieReadout(text) {
+      document.getElementById('die-readout').textContent = text;
+    }
+    function jumpToDomain(domain, label) {
+      setDieReadout(label);
+      const pill = [...document.querySelectorAll('.filter-pill')].find(b => b.dataset.filter === domain);
+      if (pill) pill.click();
+      document.getElementById('projects').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // ---------------------------------------------------------------------
+    // SVG Flow Diagram Builder
+    // ---------------------------------------------------------------------
+    function makeFlowSVG(steps) {
+      const boxW = 114, gap = 22, totalW = steps.length * boxW + (steps.length - 1) * gap + 20;
+      let inner = '';
+      steps.forEach((label, idx) => {
+        const x = 10 + idx * (boxW + gap);
+        const lines = label.split('\n');
+        inner += `
+          <rect x="${x}" y="18" width="${boxW}" height="52" rx="8" fill="#0B1324" stroke="${idx % 2 === 0 ? '#E5A952' : '#38BDF8'}" stroke-width="1.5"/>
+          <text x="${x + boxW / 2}" y="${lines.length > 1 ? 40 : 48}" text-anchor="middle" fill="#F1F5F9" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">${lines[0]}</text>
+          ${lines[1] ? `<text x="${x + boxW / 2}" y="54" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="8.5">${lines[1]}</text>` : ''}
+        `;
+        if (idx < steps.length - 1) {
+          const ax = x + boxW + 2;
+          inner += `<line x1="${ax}" y1="44" x2="${ax + gap - 6}" y2="44" stroke="#64748B" stroke-width="1.5"/><polygon points="${ax + gap - 6},40 ${ax + gap},44 ${ax + gap - 6},48" fill="#38BDF8"/>`;
+        }
+      });
+      return `<svg viewBox="0 0 ${totalW} 88" class="w-full min-w-[520px] h-auto" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+    }
+
+    // ---------------------------------------------------------------------
+    // ---------------------------------------------------------------------
+    const ANC_FILES = [
+      { path: 'Noise_Cancelation.m', size: '6,881 bytes', role: 'Core MATLAB adaptive filtering script (LMS vs. NLMS)' },
+      { path: 'anc_output/01_clean.wav', size: '128,044 bytes', role: 'Reference clean audio signal' },
+      { path: 'anc_output/02_noisy.wav', size: '128,044 bytes', role: 'Noisy input audio signal' },
+      { path: 'anc_output/03_lms.wav', size: '128,044 bytes', role: 'LMS-filtered output audio' },
+      { path: 'anc_output/04_nlms.wav', size: '128,044 bytes', role: 'NLMS-filtered output audio' },
+      { path: 'anc_output/comparison.csv', size: '367 bytes', role: 'Exported benchmark comparison file' },
+      { path: 'anc_output/experiment.mat', size: '~3.90 MB (3,895,847 B)', role: 'Archived MATLAB workspace' },
+    ];
+
+    const PROJECTS = [
+      {
+        id: 'MOD-01',
+        featured: false,
+        title: 'Adaptive Noise Cancellation',
+        date: 'MATLAB · DSP Pipeline',
+        sortOrder: 6,
+        category: 'DSP & Radar',
+        tags: ['MATLAB', 'LMS', 'NLMS', 'Audio DSP'],
+        desc: 'Dual-algorithm adaptive noise cancellation pipeline comparing LMS (Least Mean Squares) and NLMS (Normalized Least Mean Squares) in Noise_Cancelation.m, generating 4 identically sized WAV verification outputs, a comparison CSV, and a full MATLAB experiment workspace.',
+        diagram: makeFlowSVG(['01_clean.wav &\n02_noisy.wav', 'Noise_Cancelation.m\nAdaptive Script', 'LMS vs. NLMS\nFilter Update', '03_lms.wav &\n04_nlms.wav', 'comparison.csv\n& experiment.mat']),
+        simType: 'anc_files'
+      },
+      {
+        id: 'MOD-02',
+        featured: false,
+        title: 'FMCW Radar Range and Velocity Estimation',
+        date: 'Sep 2026',
+        sortOrder: 5,
+        category: 'DSP & Radar',
+        tags: ['MATLAB', 'Range FFT', 'Doppler FFT'],
+        desc: 'Simulated ideal FMCW intermediate-frequency signals with range/Doppler FFTs, peak detection, interpolation, and Doppler-coupling correction, with CSV/MAT/plot exports.',
+        diagram: makeFlowSVG(['Chirp\nTX / RX', 'IF\nMixer', 'Range\nFFT', 'Doppler\nFFT', 'Peak Detect &\nInterp.', 'Doppler Corr.\n& Export']),
+        simType: 'fmcw_mini'
+      },
+      {
+        id: 'MOD-03',
+        featured: false,
+        title: 'Sobel Edge Detector',
+        date: 'Aug 2026',
+        sortOrder: 4,
+        category: 'VLSI / RTL',
+        tags: ['Verilog HDL', 'Xilinx Vivado', 'Python'],
+        desc: 'Designed a Verilog RTL pipeline for 256×256 grayscale images using line buffers, a 3×3 sliding window, Sobel gradients, and 8-bit saturation; verified via Vivado testbenches and Python image reconstruction.',
+        diagram: makeFlowSVG(['256×256\nGrayscale', 'Line\nBuffers', '3×3 Sliding\nWindow', 'Sobel\nGx / Gy', '8-Bit\nSaturation', 'Vivado TB &\nPython']),
+        simType: 'sobel'
+      },
+      {
+        id: 'MOD-04',
+        featured: false,
+        title: 'Number Plate Detection',
+        date: 'Aug 2026',
+        sortOrder: 3,
+        category: 'Image Processing',
+        tags: ['MATLAB', 'Sobel', 'Connected Components'],
+        desc: 'Built a plate-localization workflow using grayscale conversion, Sobel edge detection, and connected-component filtering by geometry and edge density, with bounding boxes and cropped plate exports.',
+        diagram: makeFlowSVG(['Input\nFrame', 'Grayscale\nConv.', 'Sobel Edge\nDetection', 'Connected\nComponents', 'Geometry &\nDensity Filter', 'Cropped\nPlate Export']),
+        simType: null
+      },
+      {
+        id: 'MOD-05',
+        featured: false,
+        title: 'Spring Mass Damper System',
+        date: 'Mar 2026',
+        sortOrder: 2,
+        category: 'Systems & Hardware',
+        tags: ['MATLAB & Simulink', 'State-Space'],
+        desc: 'Modeled and simulated dynamic system behavior using transfer functions and state-space representations; analyzed damping ratio, natural frequency, and stability.',
+        diagram: `
+          <svg viewBox="0 0 540 120" class="w-full min-w-[440px] h-auto" xmlns="http://www.w3.org/2000/svg">
+            <line x1="60" y1="20" x2="60" y2="100" stroke="#94A3B8" stroke-width="3"/>
+            <polyline points="60,40 85,40 95,28 110,52 125,28 140,52 155,28 165,40 210,40" fill="none" stroke="#E5A952" stroke-width="2"/>
+            <text x="132" y="20" text-anchor="middle" fill="#E5A952" font-family="JetBrains Mono" font-size="10">Spring (k)</text>
+            <line x1="60" y1="80" x2="120" y2="80" stroke="#38BDF8" stroke-width="2"/>
+            <rect x="120" y="68" width="44" height="24" rx="2" fill="none" stroke="#38BDF8" stroke-width="2"/>
+            <line x1="145" y1="72" x2="145" y2="88" stroke="#38BDF8" stroke-width="2"/>
+            <line x1="145" y1="80" x2="210" y2="80" stroke="#38BDF8" stroke-width="2"/>
+            <text x="142" y="108" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="10">Damper (c)</text>
+            <rect x="210" y="24" width="110" height="72" rx="8" fill="#0B1324" stroke="#E5A952" stroke-width="2"/>
+            <text x="265" y="64" text-anchor="middle" fill="#F1F5F9" font-family="JetBrains Mono" font-size="12" font-weight="700">Mass (m)</text>
+            <line x1="320" y1="60" x2="395" y2="60" stroke="#38BDF8" stroke-width="2"/>
+            <polygon points="395,55 408,60 395,65" fill="#38BDF8"/>
+            <text x="364" y="48" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="10">F(t) → x(t)</text>
+            <text x="468" y="56" text-anchor="middle" fill="#F1F5F9" font-family="JetBrains Mono" font-size="10">m·ẍ + c·ẋ + k·x = F</text>
+            <text x="468" y="74" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="9">State-Space &amp; TF</text>
+          </svg>
+        `,
+        simType: 'damper'
+      },
+      {
+        id: 'MOD-06',
+        featured: false,
+        title: 'Smart Home Security System',
+        date: 'Oct 2024',
+        sortOrder: 1,
+        category: 'Systems & Hardware',
+        tags: ['Python', 'Arduino'],
+        desc: 'Engineered a password-verified security prototype integrating Python software with Arduino hardware, buzzers, and an LCD display for responsive access control.',
+        diagram: makeFlowSVG(['Python\nHost Auth', 'Serial\nLink', 'Arduino\nController', 'LCD Display\n& Buzzer']),
+        simType: null
+      }
+    ];
+
+    let currentFilter = 'All';
+    let currentView = 'grid';
+    const projectsContainer = document.getElementById('projects-container');
+    const viewGridBtn = document.getElementById('view-grid-btn');
+    const viewTimelineBtn = document.getElementById('view-timeline-btn');
+
+    function renderProjects() {
+      let list = PROJECTS.filter(p => currentFilter === 'All' || p.category === currentFilter);
+      if (currentView === 'timeline') {
+        list = [...list].sort((a, b) => a.sortOrder - b.sortOrder);
+        projectsContainer.className = 'relative space-y-4 border-l-2 border-var pl-6 ml-2';
+      } else {
+        projectsContainer.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5';
+      }
+
+      projectsContainer.innerHTML = list.map(p => `
+        <button type="button" onclick="openProjectModal('${p.id}')" class="text-left w-full eda-panel eda-card reticle rounded-2xl p-5 flex flex-col justify-between gap-4 relative group ${p.featured ? 'ring-1 ring-emerald-500/40' : ''}">
+          ${currentView === 'timeline' ? `<span class="absolute -left-[33px] top-6 w-3.5 h-3.5 rounded-full ${p.featured ? 'bg-emerald-400' : 'bg-amber-400'} border-4 border-[#060A12]"></span>` : ''}
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-[11px] font-bold ${p.featured ? 'text-locked' : 'text-copper'} tracking-wider">${p.id}</span>
+                ${p.featured ? `<span class="font-mono text-[9.5px] uppercase px-2 py-0.5 rounded bg-locked-soft text-locked border border-emerald-500/30">Flagship</span>` : ''}
+              </div>
+              <span class="font-mono text-[10.5px] text-muted-var">${p.date}</span>
+            </div>
+            <h3 class="font-display text-lg font-bold text-primary-var group-hover:text-osc transition-colors leading-snug">${p.title}</h3>
+            <p class="text-xs sm:text-sm text-muted-var mt-2.5 leading-relaxed">${p.desc}</p>
+          </div>
+          <div class="space-y-3 pt-3 border-t border-var">
+            <div class="flex flex-wrap gap-1.5">
+              ${p.tags.map(t => `<span class="font-mono text-[10px] px-2 py-0.5 rounded bg-osc-soft text-osc border border-sky-500/20">${t}</span>`).join('')}
+            </div>
+            <div class="flex items-center justify-between font-mono text-[10px] text-muted-var">
+              <span>${p.category}</span>
+              <span class="text-copper group-hover:translate-x-0.5 transition-transform">Open Datasheet &rarr;</span>
+            </div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    document.querySelectorAll('.filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-pill').forEach(b => {
+          const active = b.dataset.filter === currentFilter;
+          b.className = active
+            ? 'filter-pill px-3.5 py-1.5 rounded-full font-mono text-xs font-medium bg-sky-500/20 text-osc border border-sky-500/40 transition-colors'
+            : 'filter-pill px-3.5 py-1.5 rounded-full font-mono text-xs font-medium eda-panel text-muted-var hover:text-primary-var transition-colors';
+        });
+        renderProjects();
+      });
+    });
+
+    viewGridBtn.addEventListener('click', () => {
+      currentView = 'grid';
+      viewGridBtn.className = 'px-3.5 py-1.5 rounded-lg font-mono text-xs font-medium bg-amber-500/20 text-copper border border-amber-500/30 transition-colors';
+      viewTimelineBtn.className = 'px-3.5 py-1.5 rounded-lg font-mono text-xs font-medium text-muted-var hover:text-primary-var border border-transparent transition-colors';
+      renderProjects();
+    });
+    viewTimelineBtn.addEventListener('click', () => {
+      currentView = 'timeline';
+      viewTimelineBtn.className = 'px-3.5 py-1.5 rounded-lg font-mono text-xs font-medium bg-amber-500/20 text-copper border border-amber-500/30 transition-colors';
+      viewGridBtn.className = 'px-3.5 py-1.5 rounded-lg font-mono text-xs font-medium text-muted-var hover:text-primary-var border border-transparent transition-colors';
+      renderProjects();
+    });
+    renderProjects();
+
+    // ---------------------------------------------------------------------
+    // Interactive SGPA Telemetry SVG Line Chart
+    // ---------------------------------------------------------------------
+    (function buildSGPAChart() {
+      const data = [
+        { sem: 'Sem 1', val: 7.50 },
+        { sem: 'Sem 2', val: 7.36 },
+        { sem: 'Sem 3', val: 7.60 },
+        { sem: 'Sem 4', val: 8.22, peak: true },
+        { sem: 'Sem 5', val: 7.65 },
+        { sem: 'Sem 6', val: 7.90 }
+      ];
+      const svg = document.getElementById('sgpa-chart');
+      const tooltip = document.getElementById('sgpa-tooltip');
+      const padL = 42, padR = 28, padT = 28, padB = 34, w = 560, h = 175, minY = 7.0, maxY = 8.5;
+      const getX = i => padL + (i / (data.length - 1)) * (w - padL - padR);
+      const getY = v => padT + ((maxY - v) / (maxY - minY)) * (h - padT - padB);
+      let html = '';
+      [7.0, 7.5, 8.0, 8.5].forEach(g => {
+        const y = getY(g);
+        html += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#1E293B" stroke-dasharray="3 4"/><text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#64748B" font-family="JetBrains Mono" font-size="10">${g.toFixed(1)}</text>`;
+      });
+      const pts = data.map((d, i) => `${getX(i)},${getY(d.val)}`).join(' ');
+      html += `<defs><linearGradient id="sgpaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28"/><stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/></linearGradient></defs><polygon points="${getX(0)},${getY(minY)} ${pts} ${getX(data.length - 1)},${getY(minY)}" fill="url(#sgpaGrad)"/><polyline points="${pts}" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+      data.forEach((d, i) => {
+        const cx = getX(i), cy = getY(d.val);
+        html += `<text x="${cx}" y="${h - 10}" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="10.5">${d.sem}</text>${d.peak ? `<text x="${cx}" y="${cy - 14}" text-anchor="middle" fill="#E5A952" font-family="JetBrains Mono" font-size="9.5" font-weight="700">PEAK 8.22</text>` : ''}<circle cx="${cx}" cy="${cy}" r="${d.peak ? 6 : 5}" fill="${d.peak ? '#E5A952' : '#38BDF8'}" stroke="#060A12" stroke-width="2" class="cursor-pointer sgpa-node" data-info="${d.sem}: ${d.val.toFixed(2)}"/>`;
+      });
+      svg.innerHTML = html;
+      svg.querySelectorAll('.sgpa-node').forEach(node => {
+        node.addEventListener('mouseenter', () => { tooltip.textContent = node.dataset.info; });
+        node.addEventListener('click', () => { tooltip.textContent = node.dataset.info; });
+      });
+    })();
+
+    // ---------------------------------------------------------------------
+    // HiDPI Live Signal & RTL Lab Canvas (ANC | RTL Sobel | FMCW Radar)
+    // ---------------------------------------------------------------------
+    const labCanvas = document.getElementById('signal-lab-canvas');
+    const labCtx = labCanvas.getContext('2d');
+    const labStatus = document.getElementById('lab-status-badge');
+
+    let activeLabTab = 'anc';
+    let ancNoise = 0.75;
+    let ancMu = 0.09;
+    let rtlRunning = true;
+    let rtlSpeed = 1.0;
+    let rtlPhase = 0;
+    let fmcwRange = 68;
+    let fmcwVel = 14;
+
+    function resizeCanvas(canvas, ctx) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: rect.width, h: rect.height };
+    }
+
+    function drawANC(w, h) {
+      labCtx.clearRect(0, 0, w, h);
+      const padL = 46, padR = 18, padT = 26, padB = 34;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      const midY = padT + ph * 0.5;
+
+      // Grid
+      labCtx.strokeStyle = 'rgba(30,41,59,0.75)';
+      labCtx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (i / 4) * ph;
+        labCtx.beginPath(); labCtx.moveTo(padL, y); labCtx.lineTo(padL + pw, y); labCtx.stroke();
+      }
+      labCtx.fillStyle = '#64748B';
+      labCtx.font = '10px "JetBrains Mono", monospace';
+      labCtx.fillText('Error /', 4, padT + 6);
+      labCtx.fillText('Amp', 10, padT + 18);
+      labCtx.fillText('Iteration n (Conceptual Convergence)', padL + pw * 0.5 - 105, h - 10);
+
+      // Conceptual noisy input envelope
+      labCtx.strokeStyle = 'rgba(244,63,94,0.45)';
+      labCtx.lineWidth = 1.3;
+      labCtx.beginPath();
+      for (let x = 0; x <= pw; x += 2) {
+        const t = x / pw;
+        const val = Math.sin(t * 28 + rtlPhase * 1.4) * ancNoise * 0.55 + Math.sin(t * 67) * ancNoise * 0.28;
+        const y = midY - val * (ph * 0.44);
+        if (x === 0) labCtx.moveTo(padL + x, y); else labCtx.lineTo(padL + x, y);
+      }
+      labCtx.stroke();
+
+      // LMS convergence curve (slower decay, depends on noise power)
+      labCtx.strokeStyle = '#38BDF8';
+      labCtx.lineWidth = 2.1;
+      labCtx.beginPath();
+      const lmsRate = ancMu * 28 / (0.6 + ancNoise * 0.8);
+      for (let x = 0; x <= pw; x += 2) {
+        const t = x / pw;
+        const env = Math.exp(-t * lmsRate) * ancNoise * 0.85 + 0.08;
+        const y = padT + ph - env * ph * 0.82;
+        if (x === 0) labCtx.moveTo(padL + x, y); else labCtx.lineTo(padL + x, y);
+      }
+      labCtx.stroke();
+
+      // NLMS convergence curve (normalized step -> consistently faster convergence)
+      labCtx.strokeStyle = '#10B981';
+      labCtx.lineWidth = 2.4;
+      labCtx.beginPath();
+      const nlmsRate = ancMu * 62;
+      for (let x = 0; x <= pw; x += 2) {
+        const t = x / pw;
+        const env = Math.exp(-t * nlmsRate) * ancNoise * 0.85 + 0.04;
+        const y = padT + ph - env * ph * 0.82;
+        if (x === 0) labCtx.moveTo(padL + x, y); else labCtx.lineTo(padL + x, y);
+      }
+      labCtx.stroke();
+
+      labCtx.fillStyle = '#E5A952';
+      labCtx.font = '10px "JetBrains Mono", monospace';
+      labCtx.fillText(`CONCEPTUAL DEMO • μ=${ancMu.toFixed(2)} • NLMS normalizes input power`, padL + 8, padT - 8);
+    }
+
+    function drawRTLWaveform(w, h) {
+      labCtx.clearRect(0, 0, w, h);
+      labCtx.strokeStyle = 'rgba(30,41,59,0.7)';
+      labCtx.lineWidth = 1;
+      for (let x = 112; x < w; x += 36) {
+        labCtx.beginPath(); labCtx.moveTo(x, 12); labCtx.lineTo(x, h - 12); labCtx.stroke();
+      }
+      const signals = [
+        { name: 'clk', color: '#38BDF8', type: 'clk' },
+        { name: 'rst_n', color: '#10B981', type: 'high' },
+        { name: 'pixel_in[7:0]', color: '#E5A952', type: 'bus' },
+        { name: 'line_buf_valid', color: '#A78BFA', type: 'pulse' },
+        { name: 'grad_mag', color: '#F59E0B', type: 'bus' },
+        { name: 'edge_out[7:0]', color: '#38BDF8', type: 'bus' },
+      ];
+      const rowH = (h - 28) / signals.length;
+      const startX = 116, plotW = w - startX - 14, period = 36;
+      signals.forEach((sig, i) => {
+        const baseY = 18 + i * rowH + rowH * 0.65;
+        const amp = rowH * 0.42;
+        labCtx.fillStyle = '#94A3B8';
+        labCtx.font = '10.5px "JetBrains Mono", monospace';
+        labCtx.fillText(sig.name, 10, baseY - amp * 0.25);
+        labCtx.strokeStyle = sig.color;
+        labCtx.lineWidth = 1.6;
+        labCtx.beginPath();
+        if (sig.type === 'clk') {
+          for (let px = 0; px <= plotW; px += 2) {
+            const val = Math.floor((px + rtlPhase * 28) / (period / 2)) % 2;
+            const y = val ? baseY - amp : baseY;
+            if (px === 0) labCtx.moveTo(startX + px, y); else labCtx.lineTo(startX + px, y);
+          }
+          labCtx.stroke();
+        } else if (sig.type === 'high') {
+          labCtx.moveTo(startX, baseY); labCtx.lineTo(startX + 26, baseY);
+          labCtx.lineTo(startX + 26, baseY - amp); labCtx.lineTo(startX + plotW, baseY - amp);
+          labCtx.stroke();
+        } else if (sig.type === 'pulse') {
+          for (let px = 0; px <= plotW; px += 2) {
+            const cyc = Math.floor((px + rtlPhase * 28) / period) % 6;
+            const y = cyc >= 1 && cyc <= 4 ? baseY - amp : baseY;
+            if (px === 0) labCtx.moveTo(startX + px, y); else labCtx.lineTo(startX + px, y);
+          }
+          labCtx.stroke();
+        } else {
+          const segW = 68, offset = (rtlPhase * 28) % segW;
+          for (let sx = -offset; sx < plotW; sx += segW) {
+            const x0 = Math.max(0, sx), x1 = Math.min(plotW, sx + segW), mid = (x0 + x1) / 2;
+            if (x1 - x0 < 12) continue;
+            labCtx.beginPath();
+            labCtx.moveTo(startX + x0, baseY - amp / 2); labCtx.lineTo(startX + x0 + 5, baseY - amp);
+            labCtx.lineTo(startX + x1 - 5, baseY - amp); labCtx.lineTo(startX + x1, baseY - amp / 2);
+            labCtx.lineTo(startX + x1 - 5, baseY); labCtx.lineTo(startX + x0 + 5, baseY);
+            labCtx.closePath(); labCtx.stroke();
+            const hexVal = ((Math.floor((sx + rtlPhase * 28) / segW) * 37 + i * 19) & 0xFF).toString(16).toUpperCase().padStart(2, '0');
+            if (x1 - x0 > 34) {
+              labCtx.fillStyle = '#CBD5E1'; labCtx.font = '9px "JetBrains Mono", monospace';
+              labCtx.fillText('0x' + hexVal, startX + mid - 12, baseY - amp / 2 + 3);
+            }
+          }
+        }
+      });
+    }
+
+    function drawFMCW(w, h) {
+      labCtx.clearRect(0, 0, w, h);
+      const padL = 44, padR = 18, padT = 26, padB = 34;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      labCtx.strokeStyle = 'rgba(30,41,59,0.75)';
+      labCtx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (i / 4) * ph;
+        labCtx.beginPath(); labCtx.moveTo(padL, y); labCtx.lineTo(padL + pw, y); labCtx.stroke();
+      }
+      labCtx.fillStyle = '#64748B'; labCtx.font = '10px "JetBrains Mono", monospace';
+      labCtx.fillText('0 dB', 8, padT + 4); labCtx.fillText('-40', 12, padT + ph);
+      labCtx.fillText('0 m', padL, h - 12); labCtx.fillText('75 m', padL + pw * 0.5 - 10, h - 12); labCtx.fillText('150 m', padL + pw - 32, h - 12);
+
+      const peakX = (fmcwRange / 150) * pw;
+      const dopplerShift = (fmcwVel / 30) * 14;
+      labCtx.beginPath();
+      for (let x = 0; x <= pw; x += 2) {
+        const dist = (x - (peakX + dopplerShift * 0.25)) / 10;
+        const sinc = Math.abs(dist) < 0.001 ? 1 : Math.abs(Math.sin(dist * 1.4) / (dist * 1.4));
+        const noise = 0.06 + 0.025 * Math.sin(x * 0.22 + rtlPhase * 5);
+        const y = padT + ph - Math.min(1, sinc * 0.88 + noise) * ph;
+        if (x === 0) labCtx.moveTo(padL + x, y); else labCtx.lineTo(padL + x, y);
+      }
+      labCtx.strokeStyle = '#38BDF8'; labCtx.lineWidth = 2; labCtx.stroke();
+
+      const markerX = padL + Math.max(8, Math.min(pw - 8, peakX + dopplerShift * 0.25));
+      labCtx.strokeStyle = '#E5A952'; labCtx.setLineDash([4, 3]);
+      labCtx.beginPath(); labCtx.moveTo(markerX, padT + ph * 0.08); labCtx.lineTo(markerX, padT + ph); labCtx.stroke();
+      labCtx.setLineDash([]);
+      labCtx.fillStyle = '#E5A952';
+      labCtx.beginPath(); labCtx.arc(markerX, padT + ph * 0.08, 4.5, 0, Math.PI * 2); labCtx.fill();
+      labCtx.font = '10px "JetBrains Mono", monospace';
+      labCtx.fillText(`R=${fmcwRange}m  V=${fmcwVel >= 0 ? '+' : ''}${fmcwVel}m/s`, Math.min(w - 140, Math.max(padL, markerX - 50)), padT - 8);
+    }
+
+    function animateLab() {
+      if (activeLabTab === 'anc' || activeLabTab === 'fmcw') rtlPhase += 0.02;
+      else if (rtlRunning) rtlPhase += 0.015 * rtlSpeed;
+      const { w, h } = resizeCanvas(labCanvas, labCtx);
+      if (activeLabTab === 'anc') drawANC(w, h);
+      else if (activeLabTab === 'rtl') drawRTLWaveform(w, h);
+      else drawFMCW(w, h);
+      requestAnimationFrame(animateLab);
+    }
+
+    document.querySelectorAll('.lab-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        activeLabTab = tab.dataset.tab;
+        document.querySelectorAll('.lab-tab').forEach(t => {
+          const active = t.dataset.tab === activeLabTab;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.className = active
+            ? 'lab-tab px-3 py-1 rounded-md font-mono text-[10.5px] sm:text-[11px] font-medium transition-colors bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+            : 'lab-tab px-3 py-1 rounded-md font-mono text-[10.5px] sm:text-[11px] font-medium transition-colors text-slate-400 hover:text-slate-200 border border-transparent';
+        });
+        document.querySelectorAll('.lab-ctrl').forEach(c => c.classList.add('hidden'));
+        const activeCtrl = document.getElementById('ctrl-' + activeLabTab);
+        activeCtrl.classList.remove('hidden'); activeCtrl.classList.add('flex');
+        labStatus.textContent =
+          activeLabTab === 'anc' ? 'ANC • LMS vs. NLMS CONVERGENCE' :
+          activeLabTab === 'rtl' ? 'SOBEL RTL • CLOCKED TIMING' :
+          '77 GHz FMCW • RANGE-DOPPLER FFT';
+      });
+    });
+
+    document.getElementById('anc-noise').addEventListener('input', e => {
+      ancNoise = parseFloat(e.target.value);
+      document.getElementById('anc-noise-val').textContent = ancNoise.toFixed(2);
+    });
+    document.getElementById('anc-mu').addEventListener('input', e => {
+      ancMu = parseFloat(e.target.value);
+      document.getElementById('anc-mu-val').textContent = ancMu.toFixed(2);
+    });
+    document.getElementById('rtl-toggle-btn').addEventListener('click', e => {
+      rtlRunning = !rtlRunning;
+      e.target.textContent = rtlRunning ? 'Pause' : 'Run';
+    });
+    document.getElementById('rtl-step-btn').addEventListener('click', () => {
+      rtlRunning = false;
+      document.getElementById('rtl-toggle-btn').textContent = 'Run';
+      rtlPhase += 0.65;
+    });
+    document.getElementById('rtl-speed').addEventListener('input', e => {
+      rtlSpeed = parseFloat(e.target.value);
+      document.getElementById('rtl-speed-val').textContent = rtlSpeed.toFixed(1) + 'x';
+    });
+    document.getElementById('fmcw-range').addEventListener('input', e => {
+      fmcwRange = parseInt(e.target.value, 10);
+      document.getElementById('fmcw-range-val').textContent = fmcwRange + 'm';
+    });
+    document.getElementById('fmcw-vel').addEventListener('input', e => {
+      fmcwVel = parseInt(e.target.value, 10);
+      document.getElementById('fmcw-vel-val').textContent = (fmcwVel >= 0 ? '+' : '') + fmcwVel + ' m/s';
+    });
+
+    // ---------------------------------------------------------------------
+    // Datasheet Modal & Micro-Sandboxes
+    // ---------------------------------------------------------------------
+    const modal = document.getElementById('project-modal');
+    const modalExtraWrap = document.getElementById('modal-extra-wrap');
+    const modalSimWrap = document.getElementById('modal-sim-wrap');
+    const modalSimCanvas = document.getElementById('modal-sim-canvas');
+    const modalSimControls = document.getElementById('modal-sim-controls');
+    const modalSimTitle = document.getElementById('modal-sim-title');
+
+    function closeModal() { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    function openProjectModal(id) {
+      const p = PROJECTS.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('modal-id').textContent = p.id;
+      document.getElementById('modal-date').textContent = p.date;
+      document.getElementById('modal-cat').textContent = p.category;
+      document.getElementById('modal-title').textContent = p.title;
+      document.getElementById('modal-desc').textContent = p.desc;
+      document.getElementById('modal-tags').innerHTML = p.tags.map(t => `<span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-osc-soft text-osc border border-sky-500/30">${t}</span>`).join('');
+      document.getElementById('modal-diagram').innerHTML = p.diagram;
+
+      modalExtraWrap.classList.add('hidden');
+      modalExtraWrap.innerHTML = '';
+      modalSimWrap.classList.add('hidden');
+      modalSimControls.innerHTML = '';
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (p.simType === 'anc_files') {
+        modalExtraWrap.classList.remove('hidden');
+        modalExtraWrap.innerHTML = `
+          <div class="font-mono text-[11px] uppercase tracking-wider text-locked mb-2.5">Verified Archive Pipeline Files (Adaptive_noise_cancellation.zip)</div>
+          <div class="bg-slate-950/75 border border-var rounded-xl divide-y divide-slate-800">
+            ${ANC_FILES.map(f => `
+              <div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <span class="font-mono text-primary-var font-semibold">${f.path}</span>
+                  <span class="block text-[11px] text-muted-var">${f.role}</span>
+                </div>
+                <span class="font-mono text-[11px] text-copper shrink-0">${f.size}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (p.simType === 'sobel') {
+        modalSimWrap.classList.remove('hidden');
+        modalSimTitle.textContent = 'Interactive 3×3 Sobel Edge Toggle';
+        modalSimControls.innerHTML = `
+          <button type="button" id="sobel-src-btn" class="px-2.5 py-1 rounded bg-slate-800 border border-slate-700 font-mono text-[11px] text-slate-200">Source</button>
+          <button type="button" id="sobel-edge-btn" class="px-2.5 py-1 rounded bg-sky-500/20 border border-sky-500/40 font-mono text-[11px] text-sky-300">Edge Output</button>
+        `;
+        const renderSobel = (mode) => {
+          const ctx = modalSimCanvas.getContext('2d');
+          const { w, h } = resizeCanvas(modalSimCanvas, ctx);
+          const gw = 32, gh = 14, cw = w / gw, ch = h / gh;
+          const src = Array.from({ length: gh }, (_, r) => Array.from({ length: gw }, (_, c) => (r >= 5 && r <= 8 && c >= 12 && c <= 19) ? 40 : (r >= 3 && r <= 10 && c >= 8 && c <= 23) ? 220 : 20));
+          ctx.clearRect(0, 0, w, h);
+          for (let r = 0; r < gh; r++) {
+            for (let c = 0; c < gw; c++) {
+              let v = src[r][c];
+              if (mode === 'edge') {
+                if (r === 0 || c === 0 || r === gh - 1 || c === gw - 1) v = 0;
+                else {
+                  const gx = -src[r-1][c-1] + src[r-1][c+1] - 2*src[r][c-1] + 2*src[r][c+1] - src[r+1][c-1] + src[r+1][c+1];
+                  const gy = -src[r-1][c-1] - 2*src[r-1][c] - src[r-1][c+1] + src[r+1][c-1] + 2*src[r+1][c] + src[r+1][c+1];
+                  v = Math.min(255, Math.abs(gx) + Math.abs(gy));
+                }
+                ctx.fillStyle = `rgb(${Math.round(v * 0.22)},${Math.round(v * 0.74)},${v})`;
+              } else ctx.fillStyle = `rgb(${v},${v},${v})`;
+              ctx.fillRect(c * cw + 1, r * ch + 1, cw - 2, ch - 2);
+            }
+          }
+        };
+        requestAnimationFrame(() => renderSobel('edge'));
+        document.getElementById('sobel-src-btn').onclick = () => renderSobel('src');
+        document.getElementById('sobel-edge-btn').onclick = () => renderSobel('edge');
+      } else if (p.simType === 'damper') {
+        modalSimWrap.classList.remove('hidden');
+        modalSimTitle.textContent = 'Interactive Damping Ratio (ζ) Explorer';
+        modalSimControls.innerHTML = `<label class="flex items-center gap-2 font-mono text-[11px] text-slate-300"><span>ζ</span><input id="damper-zeta" type="range" min="0.15" max="2.0" step="0.05" value="0.35" class="eda-slider w-32"/></label>`;
+        const renderDamper = (zeta) => {
+          const ctx = modalSimCanvas.getContext('2d');
+          const { w, h } = resizeCanvas(modalSimCanvas, ctx);
+          ctx.clearRect(0, 0, w, h);
+          const padL = 32, padR = 16, padT = 18, padB = 22, pw = w - padL - padR, ph = h - padT - padB;
+          const toY = v => padT + ph - (Math.max(0, Math.min(1.8, v)) / 1.8) * ph;
+          ctx.strokeStyle = '#1E293B'; ctx.beginPath(); ctx.moveTo(padL, toY(1)); ctx.lineTo(padL + pw, toY(1)); ctx.stroke();
+          const wn = 2.5;
+          ctx.strokeStyle = zeta < 0.95 ? '#38BDF8' : zeta <= 1.05 ? '#10B981' : '#E5A952';
+          ctx.lineWidth = 2.4; ctx.beginPath();
+          for (let i = 0; i <= 140; i++) {
+            const t = (i / 140) * 6;
+            let y = 1;
+            if (zeta < 1) { const wd = wn * Math.sqrt(1 - zeta * zeta); y = 1 - Math.exp(-zeta * wn * t) * (Math.cos(wd * t) + (zeta / Math.sqrt(1 - zeta * zeta)) * Math.sin(wd * t)); }
+            else if (Math.abs(zeta - 1) < 0.03) y = 1 - Math.exp(-wn * t) * (1 + wn * t);
+            else { const s1 = wn * (zeta + Math.sqrt(zeta * zeta - 1)), s2 = wn * (zeta - Math.sqrt(zeta * zeta - 1)); y = 1 - (s1 * Math.exp(-s2 * t) - s2 * Math.exp(-s1 * t)) / (s1 - s2); }
+            const x = padL + (t / 6) * pw;
+            if (i === 0) ctx.moveTo(x, toY(y)); else ctx.lineTo(x, toY(y));
+          }
+          ctx.stroke();
+          ctx.fillStyle = '#E5A952'; ctx.font = '11px "JetBrains Mono", monospace';
+          ctx.fillText(`ζ = ${zeta.toFixed(2)} (${zeta < 0.95 ? 'Underdamped' : zeta <= 1.05 ? 'Critically Damped' : 'Overdamped'})`, padL + 8, padT + 14);
+        };
+        requestAnimationFrame(() => renderDamper(0.35));
+        document.getElementById('damper-zeta').oninput = e => renderDamper(parseFloat(e.target.value));
+      } else if (p.simType === 'fmcw_mini') {
+        modalSimWrap.classList.remove('hidden');
+        modalSimTitle.textContent = 'Range-FFT Peak Readout';
+        modalSimControls.innerHTML = `<label class="flex items-center gap-2 font-mono text-[11px] text-slate-300"><span>Range</span><input id="m-fmcw-r" type="range" min="15" max="140" value="68" class="eda-slider w-32"/><span id="m-fmcw-r-val" class="text-osc w-10">68m</span></label>`;
+        const renderMini = (r) => {
+          const ctx = modalSimCanvas.getContext('2d');
+          const { w, h } = resizeCanvas(modalSimCanvas, ctx);
+          ctx.clearRect(0, 0, w, h);
+          const padL = 32, padR = 16, padT = 20, padB = 24, pw = w - padL - padR, ph = h - padT - padB;
+          const peakX = (r / 150) * pw;
+          ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2; ctx.beginPath();
+          for (let x = 0; x <= pw; x += 2) {
+            const d = (x - peakX) / 9;
+            const s = Math.abs(d) < 0.001 ? 1 : Math.abs(Math.sin(d * 1.4) / (d * 1.4));
+            const y = padT + ph - (s * 0.85 + 0.06) * ph;
+            if (x === 0) ctx.moveTo(padL + x, y); else ctx.lineTo(padL + x, y);
+          }
+          ctx.stroke();
+          ctx.fillStyle = '#E5A952'; ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.fillText(`Detected Beat Peak @ ${r} m`, padL + 8, padT + 12);
+        };
+        requestAnimationFrame(() => renderMini(68));
+        document.getElementById('m-fmcw-r').oninput = e => {
+          const v = parseInt(e.target.value, 10);
+          document.getElementById('m-fmcw-r-val').textContent = v + 'm';
+          renderMini(v);
+        };
+      }
+    }
+
+    window.addEventListener('load', () => animateLab());
+  </script>
+</body>
+</html>
